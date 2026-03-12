@@ -20,7 +20,7 @@ export function AppHeader() {
   const communityNav = [
     { label: "Help Center", href: "/help", icon: BookOpen },
     { label: "Community", href: "/community", icon: Users },
-    { label: "Contact Us", href: "/team", icon: Headset },
+    { label: "Contact Us", href: "/contact", icon: Headset },
   ];
 
   const isActive = (href: string) =>
