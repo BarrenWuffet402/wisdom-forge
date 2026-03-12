@@ -12,6 +12,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import { z } from "zod";
 import { Save, ArrowLeft, Eye } from "lucide-react";
+import { RichTextEditor } from "./RichTextEditor";
 
 const articleSchema = z.object({
   title: z.string().trim().min(1, "Title is required").max(200),
