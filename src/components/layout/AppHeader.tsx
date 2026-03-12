@@ -12,7 +12,8 @@ export function AppHeader() {
 
   const navItems = [
     { label: "Knowledge Base", href: "/", icon: BookOpen },
-    { label: "Internal Forum", href: "/forum", icon: MessageSquare },
+    { label: "Team Forum", href: "/forum", icon: MessageSquare },
+    { label: "Community", href: "/community", icon: Users },
   ];
 
   return (
