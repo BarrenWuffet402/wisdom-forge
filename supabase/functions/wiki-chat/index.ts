@@ -22,33 +22,63 @@ serve(async (req) => {
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    // Fetch all published articles as knowledge context
-    const { data: articles, error: dbError } = await supabase
-      .from("articles")
-      .select("title, content, excerpt, slug, categories(name)")
-      .eq("status", "published")
-      .order("created_at", { ascending: false });
+    // Fetch articles and forum threads in parallel
+    const [articlesRes, threadsRes] = await Promise.all([
+      supabase
+        .from("articles")
+        .select("title, content, excerpt, slug, categories(name)")
+        .eq("status", "published")
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("forum_threads")
+        .select("id, title, content, categories(name), forum_replies(content, is_solution)")
+        .order("created_at", { ascending: false }),
+    ]);
 
-    if (dbError) {
-      console.error("DB error:", dbError);
+    if (articlesRes.error) {
+      console.error("DB error (articles):", articlesRes.error);
       throw new Error("Failed to fetch articles");
     }
+    if (threadsRes.error) {
+      console.error("DB error (threads):", threadsRes.error);
+      throw new Error("Failed to fetch forum threads");
+    }
 
-    // Build knowledge context from articles
-    const knowledgeContext = (articles ?? [])
+    // Build article context
+    const articleContext = (articlesRes.data ?? [])
       .map(
         (a: any) =>
-          `## ${a.title}\nCategory: ${a.categories?.name ?? "Uncategorized"}\n${a.excerpt ? `Summary: ${a.excerpt}\n` : ""}${a.content}`
+          `[SOURCE: Article — "${a.title}" | slug: /articles/${a.slug}]\nCategory: ${a.categories?.name ?? "Uncategorized"}\n${a.excerpt ? `Summary: ${a.excerpt}\n` : ""}${a.content}`
       )
       .join("\n\n---\n\n");
 
-    const systemPrompt = `You are a helpful customer service knowledge assistant. You ONLY answer questions based on the knowledge base articles provided below. If the answer is not found in the articles, politely say you don't have that information and suggest the user contact support or browse the knowledge base directly.
+    // Build forum context
+    const forumContext = (threadsRes.data ?? [])
+      .map((t: any) => {
+        const replies = (t.forum_replies ?? [])
+          .map((r: any) => `${r.is_solution ? "[SOLUTION] " : ""}${r.content}`)
+          .join("\n\n");
+        return `[SOURCE: Forum Thread — "${t.title}" | link: /forum/${t.id}]\nCategory: ${t.categories?.name ?? "General"}\n${t.content}\n\nReplies:\n${replies}`;
+      })
+      .join("\n\n---\n\n");
 
-Be concise, friendly, and professional. When referencing information, mention which article it comes from. Use markdown formatting for readability.
+    const systemPrompt = `You are a helpful customer service knowledge assistant. You ONLY answer questions based on the knowledge base articles and forum threads provided below. If the answer is not found, politely say you don't have that information and suggest the user contact support or browse the knowledge base.
 
---- KNOWLEDGE BASE START ---
-${knowledgeContext}
---- KNOWLEDGE BASE END ---`;
+Be concise, friendly, and professional. Use markdown formatting.
+
+IMPORTANT: At the end of each response, add a "Sources" section listing which articles or forum threads you referenced. Format each source as:
+- 📄 **Article**: "Title"
+- 💬 **Forum**: "Thread title"
+
+Only list sources you actually used in the answer.
+
+--- KNOWLEDGE BASE ARTICLES ---
+${articleContext}
+--- END ARTICLES ---
+
+--- FORUM THREADS ---
+${forumContext}
+--- END FORUM ---`;
 
     const response = await fetch(
       "https://ai.gateway.lovable.dev/v1/chat/completions",
