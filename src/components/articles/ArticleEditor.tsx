@@ -38,7 +38,7 @@ export function ArticleEditor({ article }: ArticleEditorProps) {
   const [excerpt, setExcerpt] = useState(article?.excerpt ?? "");
   const [slug, setSlug] = useState(article?.slug ?? "");
   const [categoryId, setCategoryId] = useState(article?.category_id ?? "");
-  const [status, setStatus] = useState(article?.status ?? "draft");
+  const [status, setStatus] = useState(article?.status ?? "published");
 
   const { data: categories } = useCategories();
   const createArticle = useCreateArticle();
