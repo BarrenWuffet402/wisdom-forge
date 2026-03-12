@@ -235,7 +235,7 @@ export function WikiChatWidget() {
               <Input
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask about our knowledge base..."
+                placeholder="Ask about ice products & support..."
                 className="text-sm h-9"
                 disabled={isLoading}
               />

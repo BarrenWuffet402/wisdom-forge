@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { BookOpen, MessageSquare, Search, LogIn, LogOut, User } from "lucide-react";
+import { BookOpen, MessageSquare, Search, LogIn, LogOut, User, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/hooks/useAuth";
@@ -12,7 +12,7 @@ export function AppHeader() {
 
   const navItems = [
     { label: "Knowledge Base", href: "/", icon: BookOpen },
-    { label: "Forum", href: "/forum", icon: MessageSquare },
+    { label: "Internal Forum", href: "/forum", icon: MessageSquare },
   ];
 
   return (
@@ -21,9 +21,10 @@ export function AppHeader() {
         <div className="flex items-center gap-6">
           <Link to="/" className="flex items-center gap-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
-              <BookOpen className="h-4 w-4 text-primary-foreground" />
+              <Sparkles className="h-4 w-4 text-primary-foreground" />
             </div>
-            <span className="font-heading text-xl">KnowledgeHub</span>
+            <span className="font-heading text-xl font-bold tracking-tight">ice</span>
+            <span className="text-xs text-muted-foreground font-medium ml-[-4px] mt-1">CS Hub</span>
           </Link>
           <nav className="hidden items-center gap-1 md:flex">
             {navItems.map((item) => {
