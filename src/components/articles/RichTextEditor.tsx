@@ -46,7 +46,7 @@ export function RichTextEditor({ content, onChange, placeholder }: RichTextEdito
     editorProps: {
       attributes: {
         class:
-          "prose prose-slate max-w-none min-h-[400px] focus:outline-none leading-relaxed text-base [&>p]:my-2 [&>h1]:font-heading [&>h2]:font-heading [&>h3]:font-heading",
+          "prose prose-slate dark:prose-invert max-w-none min-h-[400px] focus:outline-none leading-relaxed text-base prose-headings:font-heading prose-headings:text-foreground prose-h1:text-2xl prose-h1:mt-8 prose-h1:mb-4 prose-h2:text-xl prose-h2:mt-6 prose-h2:mb-3 prose-h3:text-lg prose-h3:mt-5 prose-h3:mb-2 prose-p:my-3 prose-a:text-primary prose-a:underline prose-strong:font-semibold prose-ul:my-3 prose-ol:my-3 prose-li:my-1 prose-blockquote:border-l-primary/50 prose-blockquote:text-muted-foreground prose-code:text-primary prose-code:bg-accent prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:text-sm prose-code:before:content-none prose-code:after:content-none prose-hr:border-border",
       },
     },
     onUpdate: ({ editor }) => {
