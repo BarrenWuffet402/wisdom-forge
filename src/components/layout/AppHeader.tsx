@@ -1,0 +1,84 @@
+import { Link, useLocation } from "react-router-dom";
+import { BookOpen, MessageSquare, Search, LogIn, LogOut, User } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { useAuth } from "@/hooks/useAuth";
+import { useState } from "react";
+
+export function AppHeader() {
+  const { user, signOut } = useAuth();
+  const location = useLocation();
+  const [searchOpen, setSearchOpen] = useState(false);
+
+  const navItems = [
+    { label: "Knowledge Base", href: "/", icon: BookOpen },
+    { label: "Forum", href: "/forum", icon: MessageSquare },
+  ];
+
+  return (
+    <header className="sticky top-0 z-50 border-b bg-card/80 backdrop-blur-md">
+      <div className="container flex h-16 items-center justify-between gap-4">
+        <div className="flex items-center gap-6">
+          <Link to="/" className="flex items-center gap-2">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
+              <BookOpen className="h-4 w-4 text-primary-foreground" />
+            </div>
+            <span className="font-heading text-xl">KnowledgeHub</span>
+          </Link>
+          <nav className="hidden items-center gap-1 md:flex">
+            {navItems.map((item) => {
+              const isActive = location.pathname === item.href || 
+                (item.href !== "/" && location.pathname.startsWith(item.href));
+              return (
+                <Link key={item.href} to={item.href}>
+                  <Button
+                    variant={isActive ? "secondary" : "ghost"}
+                    size="sm"
+                    className="gap-2"
+                  >
+                    <item.icon className="h-4 w-4" />
+                    {item.label}
+                  </Button>
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+
+        <div className="flex items-center gap-2">
+          {searchOpen ? (
+            <Input
+              placeholder="Search articles..."
+              className="w-48 md:w-64"
+              autoFocus
+              onBlur={() => setSearchOpen(false)}
+            />
+          ) : (
+            <Button variant="ghost" size="icon" onClick={() => setSearchOpen(true)}>
+              <Search className="h-4 w-4" />
+            </Button>
+          )}
+          {user ? (
+            <div className="flex items-center gap-2">
+              <Link to="/profile">
+                <Button variant="ghost" size="icon">
+                  <User className="h-4 w-4" />
+                </Button>
+              </Link>
+              <Button variant="ghost" size="icon" onClick={signOut}>
+                <LogOut className="h-4 w-4" />
+              </Button>
+            </div>
+          ) : (
+            <Link to="/auth">
+              <Button size="sm" className="gap-2">
+                <LogIn className="h-4 w-4" />
+                Sign In
+              </Button>
+            </Link>
+          )}
+        </div>
+      </div>
+    </header>
+  );
+}
