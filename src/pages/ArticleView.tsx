@@ -7,6 +7,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ArrowLeft, Edit, Trash2, Clock, Eye } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { toast } from "sonner";
+import { ArticleSidebar } from "@/components/articles/ArticleSidebar";
+import { TableOfContents } from "@/components/articles/TableOfContents";
 
 export default function ArticleView() {
   const { slug } = useParams<{ slug: string }>();
