@@ -47,8 +47,8 @@ export function ArticleCard({ article }: ArticleCardProps) {
               <Eye className="h-3 w-3" />
               {article.view_count ?? 0}
             </span>
-            {article.profiles?.display_name && (
-              <span>by {article.profiles.display_name}</span>
+            {article.author_profile?.display_name && (
+              <span>by {article.author_profile.display_name}</span>
             )}
           </div>
         </CardContent>

@@ -106,10 +106,10 @@ export default function ForumThreadView() {
                 <div className="flex items-center gap-3 text-xs text-muted-foreground">
                   <Avatar className="h-5 w-5">
                     <AvatarFallback className="text-[10px] bg-secondary">
-                      {(reply as any).profiles?.display_name?.[0]?.toUpperCase() ?? "?"}
+                      {reply.author_profile?.display_name?.[0]?.toUpperCase() ?? "?"}
                     </AvatarFallback>
                   </Avatar>
-                  <span>{(reply as any).profiles?.display_name ?? "Unknown"}</span>
+                  <span>{reply.author_profile?.display_name ?? "Unknown"}</span>
                   <span className="flex items-center gap-1">
                     <Clock className="h-3 w-3" />
                     {formatDistanceToNow(new Date(reply.created_at), { addSuffix: true })}

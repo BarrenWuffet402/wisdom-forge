@@ -111,7 +111,7 @@ export default function ForumPage() {
                         <Clock className="h-3 w-3" />
                         {formatDistanceToNow(new Date(thread.created_at), { addSuffix: true })}
                       </span>
-                      {thread.profiles?.display_name && <span>by {thread.profiles.display_name}</span>}
+                      {thread.author_profile?.display_name && <span>by {thread.author_profile.display_name}</span>}
                       {thread.categories && <Badge variant="secondary" className="text-xs">{thread.categories.name}</Badge>}
                     </div>
                   </div>

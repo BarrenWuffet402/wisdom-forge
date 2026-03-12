@@ -72,8 +72,8 @@ export default function ArticleView() {
             <Eye className="h-3.5 w-3.5" />
             {article.view_count ?? 0} views
           </span>
-          {article.profiles?.display_name && (
-            <span>by {article.profiles.display_name}</span>
+          {article.author_profile?.display_name && (
+            <span>by {article.author_profile.display_name}</span>
           )}
           {canEdit && (
             <div className="ml-auto flex gap-2">
