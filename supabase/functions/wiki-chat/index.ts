@@ -13,7 +13,8 @@ serve(async (req) => {
   }
 
   try {
-    const { messages } = await req.json();
+    const { messages, sources } = await req.json();
+    const selectedSources: string[] = sources ?? ["articles", "community", "web"];
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
@@ -22,66 +23,127 @@ serve(async (req) => {
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    // Fetch articles and forum threads in parallel
-    const [articlesRes, threadsRes] = await Promise.all([
-      supabase
-        .from("articles")
-        .select("title, content, excerpt, slug, categories(name)")
-        .eq("status", "published")
-        .order("created_at", { ascending: false }),
-      supabase
-        .from("forum_threads")
-        .select("id, title, content, categories(name), forum_replies(content, is_solution)")
-        .order("created_at", { ascending: false }),
-    ]);
-
-    if (articlesRes.error) {
-      console.error("DB error (articles):", articlesRes.error);
-      throw new Error("Failed to fetch articles");
-    }
-    if (threadsRes.error) {
-      console.error("DB error (threads):", threadsRes.error);
-      throw new Error("Failed to fetch forum threads");
-    }
-
-    // Strip HTML tags for context
     const stripHtml = (html: string) => html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 
-    // Build article context
-    const articleContext = (articlesRes.data ?? [])
-      .map(
-        (a: any) =>
-          `[SOURCE: Article — "${a.title}" | slug: /articles/${a.slug}]\nCategory: ${a.categories?.name ?? "Uncategorized"}\n${a.excerpt ? `Summary: ${a.excerpt}\n` : ""}${stripHtml(a.content)}`
-      )
-      .join("\n\n---\n\n");
+    let articleContext = "";
+    let forumContext = "";
+    let communityContext = "";
 
-    // Build forum context
-    const forumContext = (threadsRes.data ?? [])
-      .map((t: any) => {
-        const replies = (t.forum_replies ?? [])
-          .map((r: any) => `${r.is_solution ? "[SOLUTION] " : ""}${r.content}`)
-          .join("\n\n");
-        return `[SOURCE: Forum Thread — "${t.title}" | link: /forum/${t.id}]\nCategory: ${t.categories?.name ?? "General"}\n${t.content}\n\nReplies:\n${replies}`;
-      })
-      .join("\n\n---\n\n");
+    // Fetch data based on selected sources
+    const fetches: Promise<void>[] = [];
 
-    const systemPrompt = `You are a helpful customer service knowledge assistant. You ONLY answer questions based on the knowledge base articles and forum threads provided below. If the answer is not found, politely say you don't have that information and suggest the user contact support or browse the knowledge base.
+    // Articles are used by both "articles" (internal KB) and implicitly for help center
+    if (selectedSources.includes("articles")) {
+      fetches.push(
+        supabase
+          .from("articles")
+          .select("title, content, excerpt, slug, categories(name)")
+          .eq("status", "published")
+          .order("created_at", { ascending: false })
+          .then(({ data, error }) => {
+            if (error) {
+              console.error("DB error (articles):", error);
+              return;
+            }
+            articleContext = (data ?? [])
+              .map(
+                (a: any) =>
+                  `[SOURCE: Article — "${a.title}" | slug: /articles/${a.slug}]\nCategory: ${a.categories?.name ?? "Uncategorized"}\n${a.excerpt ? `Summary: ${a.excerpt}\n` : ""}${stripHtml(a.content)}`
+              )
+              .join("\n\n---\n\n");
+          })
+      );
+    }
+
+    if (selectedSources.includes("forum")) {
+      fetches.push(
+        supabase
+          .from("forum_threads")
+          .select("id, title, content, categories(name), forum_replies(content, is_solution)")
+          .order("created_at", { ascending: false })
+          .then(({ data, error }) => {
+            if (error) {
+              console.error("DB error (forum):", error);
+              return;
+            }
+            forumContext = (data ?? [])
+              .map((t: any) => {
+                const replies = (t.forum_replies ?? [])
+                  .map((r: any) => `${r.is_solution ? "[SOLUTION] " : ""}${r.content}`)
+                  .join("\n\n");
+                return `[SOURCE: Forum Thread — "${t.title}" | link: /forum/${t.id}]\nCategory: ${t.categories?.name ?? "General"}\n${t.content}\n\nReplies:\n${replies}`;
+              })
+              .join("\n\n---\n\n");
+          })
+      );
+    }
+
+    if (selectedSources.includes("community")) {
+      fetches.push(
+        supabase
+          .from("community_threads")
+          .select("id, title, content, categories(name), community_replies(content, is_solution, is_staff_reply)")
+          .order("created_at", { ascending: false })
+          .then(({ data, error }) => {
+            if (error) {
+              console.error("DB error (community):", error);
+              return;
+            }
+            communityContext = (data ?? [])
+              .map((t: any) => {
+                const replies = (t.community_replies ?? [])
+                  .map((r: any) => `${r.is_solution ? "[SOLUTION] " : ""}${r.is_staff_reply ? "[STAFF] " : ""}${r.content}`)
+                  .join("\n\n");
+                return `[SOURCE: Community Thread — "${t.title}" | link: /community/${t.id}]\nCategory: ${t.categories?.name ?? "General"}\n${t.content}\n\nReplies:\n${replies}`;
+              })
+              .join("\n\n---\n\n");
+          })
+      );
+    }
+
+    await Promise.all(fetches);
+
+    // Build system prompt based on available sources
+    const contextSections: string[] = [];
+
+    if (articleContext) {
+      contextSections.push(`--- KNOWLEDGE BASE ARTICLES ---\n${articleContext}\n--- END ARTICLES ---`);
+    }
+    if (forumContext) {
+      contextSections.push(`--- INTERNAL FORUM THREADS ---\n${forumContext}\n--- END FORUM ---`);
+    }
+    if (communityContext) {
+      contextSections.push(`--- COMMUNITY THREADS ---\n${communityContext}\n--- END COMMUNITY ---`);
+    }
+
+    const includesWeb = selectedSources.includes("web");
+    const hasLocalSources = contextSections.length > 0;
+
+    let instructions: string;
+
+    if (hasLocalSources && includesWeb) {
+      instructions = `You are a helpful ice customer service assistant. Answer questions using BOTH the provided knowledge base content AND your general knowledge of the internet/web. Prioritize information from the knowledge base when available, but supplement with web knowledge when the local sources don't cover the topic.`;
+    } else if (hasLocalSources) {
+      instructions = `You are a helpful ice customer service assistant. You ONLY answer questions based on the provided knowledge base content below. If the answer is not found in the provided sources, politely say you don't have that information and suggest the user enable Web Search or contact support.`;
+    } else if (includesWeb) {
+      instructions = `You are a helpful ice customer service assistant. Answer questions using your general knowledge. Be helpful, accurate, and concise. If the question is specifically about ice internal processes, let the user know you don't have access to internal sources.`;
+    } else {
+      instructions = `You are a helpful ice customer service assistant. No sources are currently selected. Please ask the user to enable at least one source to get the best answers.`;
+    }
+
+    const sourceFormatting = `
 
 Be concise, friendly, and professional. Use markdown formatting.
 
-IMPORTANT: At the end of each response, add a "Sources" section listing which articles or forum threads you referenced. Use markdown links so users can click through. Format each source as:
+IMPORTANT: At the end of each response, add a "Sources" section listing which sources you referenced. Use markdown links so users can click through. Format each source as:
 - 📄 [Article title](/articles/slug-from-source)
 - 💬 [Thread title](/forum/id-from-source)
+- 🌐 [Community thread title](/community/id-from-source)
+- 🔍 Web knowledge (for answers from general knowledge)
 
-Use the slug or link path provided in each source's metadata. Only list sources you actually used in the answer.
+Use the slug or link path provided in each source's metadata. Only list sources you actually used.`;
 
---- KNOWLEDGE BASE ARTICLES ---
-${articleContext}
---- END ARTICLES ---
-
---- FORUM THREADS ---
-${forumContext}
---- END FORUM ---`;
+    const systemPrompt = instructions + sourceFormatting + "\n\n" + contextSections.join("\n\n");
 
     const response = await fetch(
       "https://ai.gateway.lovable.dev/v1/chat/completions",
