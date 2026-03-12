@@ -40,6 +40,7 @@ const App = () => (
               <Route path="/community" element={<CommunityForumPage />} />
               <Route path="/community/:id" element={<CommunityThreadView />} />
               <Route path="/team" element={<TeamPage />} />
+              <Route path="/contact" element={<TeamPage />} />
             </Route>
             <Route path="*" element={<NotFound />} />
           </Routes>
