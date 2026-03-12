@@ -66,11 +66,11 @@ serve(async (req) => {
 
 Be concise, friendly, and professional. Use markdown formatting.
 
-IMPORTANT: At the end of each response, add a "Sources" section listing which articles or forum threads you referenced. Format each source as:
-- 📄 **Article**: "Title"
-- 💬 **Forum**: "Thread title"
+IMPORTANT: At the end of each response, add a "Sources" section listing which articles or forum threads you referenced. Use markdown links so users can click through. Format each source as:
+- 📄 [Article title](/articles/slug-from-source)
+- 💬 [Thread title](/forum/id-from-source)
 
-Only list sources you actually used in the answer.
+Use the slug or link path provided in each source's metadata. Only list sources you actually used in the answer.
 
 --- KNOWLEDGE BASE ARTICLES ---
 ${articleContext}
