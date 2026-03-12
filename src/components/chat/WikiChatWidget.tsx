@@ -162,8 +162,8 @@ export function WikiChatWidget() {
             {messages.length === 0 && (
               <div className="text-center text-muted-foreground text-sm py-8 space-y-2">
                 <Bot className="h-10 w-10 mx-auto text-primary/40" />
-                <p className="font-medium">Hi! I'm your Knowledge Assistant.</p>
-                <p className="text-xs">Ask me anything about our knowledge base articles.</p>
+                <p className="font-medium">Hi! I'm the ice CS Assistant.</p>
+                <p className="text-xs">Ask me anything about ice products, procedures, or troubleshooting.</p>
               </div>
             )}
             {messages.map((msg, i) => (
