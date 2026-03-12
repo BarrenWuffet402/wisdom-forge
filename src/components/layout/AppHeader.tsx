@@ -17,6 +17,7 @@ export function AppHeader() {
   ];
 
   const communityNav = [
+    { label: "Help Center", href: "/help", icon: BookOpen },
     { label: "Community", href: "/community", icon: Users },
   ];
 

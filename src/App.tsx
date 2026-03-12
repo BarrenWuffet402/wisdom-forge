@@ -14,6 +14,7 @@ import ForumPage from "./pages/ForumPage";
 import ForumThreadView from "./pages/ForumThreadView";
 import CommunityForumPage from "./pages/CommunityForumPage";
 import CommunityThreadView from "./pages/CommunityThreadView";
+import PublicKnowledgeBase from "./pages/PublicKnowledgeBase";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -34,6 +35,7 @@ const App = () => (
               <Route path="/articles/:slug/edit" element={<ArticleEdit />} />
               <Route path="/forum" element={<ForumPage />} />
               <Route path="/forum/:id" element={<ForumThreadView />} />
+              <Route path="/help" element={<PublicKnowledgeBase />} />
               <Route path="/community" element={<CommunityForumPage />} />
               <Route path="/community/:id" element={<CommunityThreadView />} />
             </Route>
