@@ -15,6 +15,7 @@ import ForumThreadView from "./pages/ForumThreadView";
 import CommunityForumPage from "./pages/CommunityForumPage";
 import CommunityThreadView from "./pages/CommunityThreadView";
 import PublicKnowledgeBase from "./pages/PublicKnowledgeBase";
+import TeamPage from "./pages/TeamPage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
