@@ -39,6 +39,7 @@ const App = () => (
               <Route path="/help" element={<PublicKnowledgeBase />} />
               <Route path="/community" element={<CommunityForumPage />} />
               <Route path="/community/:id" element={<CommunityThreadView />} />
+              <Route path="/team" element={<TeamPage />} />
             </Route>
             <Route path="*" element={<NotFound />} />
           </Routes>

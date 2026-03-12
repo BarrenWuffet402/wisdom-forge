@@ -14,11 +14,13 @@ export function AppHeader() {
   const internalNav = [
     { label: "Knowledge Base", href: "/", icon: BookOpen },
     { label: "Team Forum", href: "/forum", icon: MessageSquare },
+    { label: "Team Directory", href: "/team", icon: Contact },
   ];
 
   const communityNav = [
     { label: "Help Center", href: "/help", icon: BookOpen },
     { label: "Community", href: "/community", icon: Users },
+    { label: "Contact Us", href: "/team", icon: Headset },
   ];
 
   const isActive = (href: string) =>
