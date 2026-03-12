@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Tables, TablesInsert } from "@/integrations/supabase/types";
 
 export type ForumThread = Tables<"forum_threads"> & {
-  profiles?: Tables<"profiles"> | null;
+  author_profile?: Tables<"profiles"> | null;
   categories?: Tables<"categories"> | null;
   reply_count?: number;
 };

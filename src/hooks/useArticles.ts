@@ -4,7 +4,7 @@ import type { Tables, TablesInsert, TablesUpdate } from "@/integrations/supabase
 
 export type Article = Tables<"articles"> & {
   categories?: Tables<"categories"> | null;
-  profiles?: Tables<"profiles"> | null;
+  author_profile?: Tables<"profiles"> | null;
 };
 
 export function useArticles(categorySlug?: string) {
