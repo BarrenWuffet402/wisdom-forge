@@ -71,10 +71,10 @@ export default function ForumThreadView() {
           <div className="flex items-center gap-3 text-sm text-muted-foreground border-t pt-4">
             <Avatar className="h-6 w-6">
               <AvatarFallback className="text-xs bg-primary text-primary-foreground">
-                {thread.profiles?.display_name?.[0]?.toUpperCase() ?? "?"}
+                {thread.author_profile?.display_name?.[0]?.toUpperCase() ?? "?"}
               </AvatarFallback>
             </Avatar>
-            <span>{thread.profiles?.display_name ?? "Unknown"}</span>
+            <span>{thread.author_profile?.display_name ?? "Unknown"}</span>
             <span className="flex items-center gap-1">
               <Clock className="h-3 w-3" />
               {formatDistanceToNow(new Date(thread.created_at), { addSuffix: true })}
