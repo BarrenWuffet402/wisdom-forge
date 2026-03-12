@@ -150,7 +150,7 @@ export function WikiChatWidget() {
           <div className="flex items-center justify-between px-4 py-3 border-b bg-primary/5">
             <div className="flex items-center gap-2">
               <Bot className="h-5 w-5 text-primary" />
-              <span className="font-heading font-semibold text-sm">Knowledge Assistant</span>
+              <span className="font-heading font-semibold text-sm">ice Support Assistant</span>
             </div>
             <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setOpen(false)}>
               <X className="h-4 w-4" />
