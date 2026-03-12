@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { BookOpen, MessageSquare, Search, LogIn, LogOut, User, Sparkles, Users } from "lucide-react";
+import { BookOpen, MessageSquare, Search, LogIn, LogOut, User, Sparkles, Users, Contact, Headset } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
@@ -14,11 +14,13 @@ export function AppHeader() {
   const internalNav = [
     { label: "Knowledge Base", href: "/", icon: BookOpen },
     { label: "Team Forum", href: "/forum", icon: MessageSquare },
+    { label: "Team Directory", href: "/team", icon: Contact },
   ];
 
   const communityNav = [
     { label: "Help Center", href: "/help", icon: BookOpen },
     { label: "Community", href: "/community", icon: Users },
+    { label: "Contact Us", href: "/team", icon: Headset },
   ];
 
   const isActive = (href: string) =>
