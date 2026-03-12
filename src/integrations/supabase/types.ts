@@ -300,6 +300,60 @@ export type Database = {
         }
         Relationships: []
       }
+      team_members: {
+        Row: {
+          avatar_url: string | null
+          bio: string | null
+          created_at: string | null
+          department: string
+          email: string | null
+          expertise: string[] | null
+          full_name: string
+          id: string
+          is_active: boolean | null
+          is_public: boolean | null
+          job_title: string
+          phone: string | null
+          sort_order: number | null
+          updated_at: string | null
+          user_id: string | null
+        }
+        Insert: {
+          avatar_url?: string | null
+          bio?: string | null
+          created_at?: string | null
+          department: string
+          email?: string | null
+          expertise?: string[] | null
+          full_name: string
+          id?: string
+          is_active?: boolean | null
+          is_public?: boolean | null
+          job_title: string
+          phone?: string | null
+          sort_order?: number | null
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          avatar_url?: string | null
+          bio?: string | null
+          created_at?: string | null
+          department?: string
+          email?: string | null
+          expertise?: string[] | null
+          full_name?: string
+          id?: string
+          is_active?: boolean | null
+          is_public?: boolean | null
+          job_title?: string
+          phone?: string | null
+          sort_order?: number | null
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string
