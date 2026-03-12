@@ -3,26 +3,28 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
-import { MessageCircle, X, Send, Loader2, Bot, User, ChevronDown, ChevronUp } from "lucide-react";
+import { MessageCircle, X, Send, Loader2, Bot, User, ChevronDown, ChevronUp, BookOpen, MessageSquare, Users, Globe } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
-export type SourceKey = "articles" | "forum" | "community" | "web";
+export type SourceKey = "articles" | "forum" | "help" | "community" | "web";
 
 interface SourceOption {
   key: SourceKey;
   label: string;
-  internal: boolean;
+  icon: typeof BookOpen;
+  group: "internal" | "public" | "web";
 }
 
 const ALL_SOURCES: SourceOption[] = [
-  { key: "articles", label: "Knowledge Base", internal: true },
-  { key: "forum", label: "Team Forum", internal: true },
-  { key: "community", label: "Community", internal: false },
-  { key: "web", label: "Web Search", internal: false },
+  { key: "articles", label: "Knowledge Base", icon: BookOpen, group: "internal" },
+  { key: "forum", label: "Team Forum", icon: MessageSquare, group: "internal" },
+  { key: "help", label: "Help Center", icon: BookOpen, group: "public" },
+  { key: "community", label: "Community", icon: Users, group: "public" },
+  { key: "web", label: "Web Search", icon: Globe, group: "web" },
 ];
 
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/wiki-chat`;
@@ -103,6 +105,20 @@ async function streamChat({
   onDone();
 }
 
+function getDefaults(isLoggedIn: boolean): Set<SourceKey> {
+  const defaults = new Set<SourceKey>();
+  // Public sources always checked by default
+  defaults.add("help");
+  defaults.add("community");
+  // Internal sources checked by default for logged-in users
+  if (isLoggedIn) {
+    defaults.add("articles");
+    defaults.add("forum");
+  }
+  // Web search NOT checked by default
+  return defaults;
+}
+
 export function WikiChatWidget() {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
@@ -113,23 +129,13 @@ export function WikiChatWidget() {
   const [showSources, setShowSources] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  const availableSources = ALL_SOURCES.filter((s) => !s.internal || !!user);
+  const isLoggedIn = !!user;
+  const availableSources = ALL_SOURCES.filter((s) => s.group !== "internal" || isLoggedIn);
 
-  const [selectedSources, setSelectedSources] = useState<Set<SourceKey>>(() => {
-    const defaults = new Set<SourceKey>();
-    availableSources.forEach((s) => {
-      if (!s.internal) defaults.add(s.key);
-    });
-    return defaults;
-  });
+  const [selectedSources, setSelectedSources] = useState<Set<SourceKey>>(() => getDefaults(isLoggedIn));
 
-  // Reset defaults when auth state changes
   useEffect(() => {
-    const defaults = new Set<SourceKey>();
-    ALL_SOURCES.filter((s) => !s.internal || !!user).forEach((s) => {
-      if (!s.internal) defaults.add(s.key);
-    });
-    setSelectedSources(defaults);
+    setSelectedSources(getDefaults(!!user));
   }, [user]);
 
   useEffect(() => {
@@ -183,9 +189,13 @@ export function WikiChatWidget() {
     }
   };
 
+  // Group sources for rendering
+  const internalSources = availableSources.filter((s) => s.group === "internal");
+  const publicSources = availableSources.filter((s) => s.group === "public");
+  const webSources = availableSources.filter((s) => s.group === "web");
+
   return (
     <>
-      {/* Floating button */}
       {!open && (
         <button
           onClick={() => setOpen(true)}
@@ -196,7 +206,6 @@ export function WikiChatWidget() {
         </button>
       )}
 
-      {/* Chat panel — larger */}
       {open && (
         <div className="fixed bottom-6 right-6 z-50 w-[440px] max-w-[calc(100vw-2rem)] h-[620px] max-h-[calc(100vh-4rem)] rounded-2xl border bg-background shadow-2xl flex flex-col overflow-hidden animate-fade-in">
           {/* Header */}
@@ -222,25 +231,68 @@ export function WikiChatWidget() {
               {showSources ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
             </button>
             {showSources && (
-              <div className="pb-3 grid grid-cols-2 gap-2">
-                {availableSources.map((src) => (
-                  <label
-                    key={src.key}
-                    className="flex items-center gap-2 text-xs cursor-pointer hover:text-foreground transition-colors"
-                  >
-                    <Checkbox
-                      checked={selectedSources.has(src.key)}
-                      onCheckedChange={() => toggleSource(src.key)}
-                      className="h-3.5 w-3.5"
-                    />
-                    <span className={selectedSources.has(src.key) ? "text-foreground" : "text-muted-foreground"}>
-                      {src.label}
-                      {src.internal && (
-                        <span className="ml-1 text-[10px] text-muted-foreground/60">(internal)</span>
-                      )}
-                    </span>
-                  </label>
-                ))}
+              <div className="pb-3 space-y-2.5">
+                {/* Internal section */}
+                {internalSources.length > 0 && (
+                  <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-2">
+                    <span className="text-[10px] uppercase tracking-wider font-semibold text-amber-600 dark:text-amber-400 mb-1.5 block">Internal</span>
+                    <div className="space-y-1.5">
+                      {internalSources.map((src) => (
+                        <label key={src.key} className="flex items-center gap-2 text-xs cursor-pointer hover:text-foreground transition-colors">
+                          <Checkbox
+                            checked={selectedSources.has(src.key)}
+                            onCheckedChange={() => toggleSource(src.key)}
+                            className="h-3.5 w-3.5"
+                          />
+                          <src.icon className="h-3 w-3 text-amber-600 dark:text-amber-400" />
+                          <span className={selectedSources.has(src.key) ? "text-foreground" : "text-muted-foreground"}>
+                            {src.label}
+                          </span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Public section */}
+                <div className="rounded-lg border border-primary/20 bg-primary/5 p-2">
+                  <span className="text-[10px] uppercase tracking-wider font-semibold text-primary mb-1.5 block">Public</span>
+                  <div className="space-y-1.5">
+                    {publicSources.map((src) => (
+                      <label key={src.key} className="flex items-center gap-2 text-xs cursor-pointer hover:text-foreground transition-colors">
+                        <Checkbox
+                          checked={selectedSources.has(src.key)}
+                          onCheckedChange={() => toggleSource(src.key)}
+                          className="h-3.5 w-3.5"
+                        />
+                        <src.icon className="h-3 w-3 text-primary" />
+                        <span className={selectedSources.has(src.key) ? "text-foreground" : "text-muted-foreground"}>
+                          {src.label}
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Web section */}
+                <div className="rounded-lg border border-muted-foreground/20 bg-muted/50 p-2">
+                  <span className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground mb-1.5 block">External</span>
+                  <div className="space-y-1.5">
+                    {webSources.map((src) => (
+                      <label key={src.key} className="flex items-center gap-2 text-xs cursor-pointer hover:text-foreground transition-colors">
+                        <Checkbox
+                          checked={selectedSources.has(src.key)}
+                          onCheckedChange={() => toggleSource(src.key)}
+                          className="h-3.5 w-3.5"
+                        />
+                        <src.icon className="h-3 w-3 text-muted-foreground" />
+                        <span className={selectedSources.has(src.key) ? "text-foreground" : "text-muted-foreground"}>
+                          {src.label}
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
               </div>
             )}
           </div>

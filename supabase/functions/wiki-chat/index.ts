@@ -14,7 +14,7 @@ serve(async (req) => {
 
   try {
     const { messages, sources } = await req.json();
-    const selectedSources: string[] = sources ?? ["articles", "community", "web"];
+    const selectedSources: string[] = sources ?? ["help", "community"];
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
@@ -26,13 +26,13 @@ serve(async (req) => {
     const stripHtml = (html: string) => html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 
     let articleContext = "";
+    let helpContext = "";
     let forumContext = "";
     let communityContext = "";
 
-    // Fetch data based on selected sources
     const fetches: Promise<void>[] = [];
 
-    // Articles are used by both "articles" (internal KB) and implicitly for help center
+    // Internal Knowledge Base
     if (selectedSources.includes("articles")) {
       fetches.push(
         supabase
@@ -41,20 +41,36 @@ serve(async (req) => {
           .eq("status", "published")
           .order("created_at", { ascending: false })
           .then(({ data, error }) => {
-            if (error) {
-              console.error("DB error (articles):", error);
-              return;
-            }
+            if (error) { console.error("DB error (articles):", error); return; }
             articleContext = (data ?? [])
-              .map(
-                (a: any) =>
-                  `[SOURCE: Article — "${a.title}" | slug: /articles/${a.slug}]\nCategory: ${a.categories?.name ?? "Uncategorized"}\n${a.excerpt ? `Summary: ${a.excerpt}\n` : ""}${stripHtml(a.content)}`
+              .map((a: any) =>
+                `[SOURCE: KB Article — "${a.title}" | slug: /articles/${a.slug}]\nCategory: ${a.categories?.name ?? "Uncategorized"}\n${a.excerpt ? `Summary: ${a.excerpt}\n` : ""}${stripHtml(a.content)}`
               )
               .join("\n\n---\n\n");
           })
       );
     }
 
+    // Public Help Center (same articles table, but labeled differently)
+    if (selectedSources.includes("help")) {
+      fetches.push(
+        supabase
+          .from("articles")
+          .select("title, content, excerpt, slug, categories(name)")
+          .eq("status", "published")
+          .order("created_at", { ascending: false })
+          .then(({ data, error }) => {
+            if (error) { console.error("DB error (help):", error); return; }
+            helpContext = (data ?? [])
+              .map((a: any) =>
+                `[SOURCE: Help Center — "${a.title}" | slug: /articles/${a.slug}]\nCategory: ${a.categories?.name ?? "Uncategorized"}\n${a.excerpt ? `Summary: ${a.excerpt}\n` : ""}${stripHtml(a.content)}`
+              )
+              .join("\n\n---\n\n");
+          })
+      );
+    }
+
+    // Internal Team Forum
     if (selectedSources.includes("forum")) {
       fetches.push(
         supabase
@@ -62,10 +78,7 @@ serve(async (req) => {
           .select("id, title, content, categories(name), forum_replies(content, is_solution)")
           .order("created_at", { ascending: false })
           .then(({ data, error }) => {
-            if (error) {
-              console.error("DB error (forum):", error);
-              return;
-            }
+            if (error) { console.error("DB error (forum):", error); return; }
             forumContext = (data ?? [])
               .map((t: any) => {
                 const replies = (t.forum_replies ?? [])
@@ -78,6 +91,7 @@ serve(async (req) => {
       );
     }
 
+    // Public Community
     if (selectedSources.includes("community")) {
       fetches.push(
         supabase
@@ -85,10 +99,7 @@ serve(async (req) => {
           .select("id, title, content, categories(name), community_replies(content, is_solution, is_staff_reply)")
           .order("created_at", { ascending: false })
           .then(({ data, error }) => {
-            if (error) {
-              console.error("DB error (community):", error);
-              return;
-            }
+            if (error) { console.error("DB error (community):", error); return; }
             communityContext = (data ?? [])
               .map((t: any) => {
                 const replies = (t.community_replies ?? [])
@@ -103,24 +114,16 @@ serve(async (req) => {
 
     await Promise.all(fetches);
 
-    // Build system prompt based on available sources
     const contextSections: string[] = [];
-
-    if (articleContext) {
-      contextSections.push(`--- KNOWLEDGE BASE ARTICLES ---\n${articleContext}\n--- END ARTICLES ---`);
-    }
-    if (forumContext) {
-      contextSections.push(`--- INTERNAL FORUM THREADS ---\n${forumContext}\n--- END FORUM ---`);
-    }
-    if (communityContext) {
-      contextSections.push(`--- COMMUNITY THREADS ---\n${communityContext}\n--- END COMMUNITY ---`);
-    }
+    if (articleContext) contextSections.push(`--- INTERNAL KNOWLEDGE BASE ---\n${articleContext}\n--- END KB ---`);
+    if (helpContext) contextSections.push(`--- HELP CENTER ARTICLES ---\n${helpContext}\n--- END HELP CENTER ---`);
+    if (forumContext) contextSections.push(`--- INTERNAL FORUM THREADS ---\n${forumContext}\n--- END FORUM ---`);
+    if (communityContext) contextSections.push(`--- COMMUNITY THREADS ---\n${communityContext}\n--- END COMMUNITY ---`);
 
     const includesWeb = selectedSources.includes("web");
     const hasLocalSources = contextSections.length > 0;
 
     let instructions: string;
-
     if (hasLocalSources && includesWeb) {
       instructions = `You are a helpful ice customer service assistant. Answer questions using BOTH the provided knowledge base content AND your general knowledge of the internet/web. Prioritize information from the knowledge base when available, but supplement with web knowledge when the local sources don't cover the topic.`;
     } else if (hasLocalSources) {
@@ -136,10 +139,10 @@ serve(async (req) => {
 Be concise, friendly, and professional. Use markdown formatting.
 
 IMPORTANT: At the end of each response, add a "Sources" section listing which sources you referenced. Use markdown links so users can click through. Format each source as:
-- 📄 [Article title](/articles/slug-from-source)
-- 💬 [Thread title](/forum/id-from-source)
-- 🌐 [Community thread title](/community/id-from-source)
-- 🔍 Web knowledge (for answers from general knowledge)
+- 📄 [Article title](/articles/slug-from-source) — for KB or Help Center articles
+- 💬 [Thread title](/forum/id-from-source) — for internal forum
+- 🌐 [Community thread title](/community/id-from-source) — for community
+- 🔍 Web knowledge — for answers from general knowledge
 
 Use the slug or link path provided in each source's metadata. Only list sources you actually used.`;
 
@@ -155,10 +158,7 @@ Use the slug or link path provided in each source's metadata. Only list sources 
         },
         body: JSON.stringify({
           model: "google/gemini-3-flash-preview",
-          messages: [
-            { role: "system", content: systemPrompt },
-            ...messages,
-          ],
+          messages: [{ role: "system", content: systemPrompt }, ...messages],
           stream: true,
         }),
       }
@@ -166,23 +166,17 @@ Use the slug or link path provided in each source's metadata. Only list sources 
 
     if (!response.ok) {
       if (response.status === 429) {
-        return new Response(
-          JSON.stringify({ error: "Rate limit exceeded, please try again later." }),
-          { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
+        return new Response(JSON.stringify({ error: "Rate limit exceeded, please try again later." }),
+          { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } });
       }
       if (response.status === 402) {
-        return new Response(
-          JSON.stringify({ error: "AI credits exhausted. Please add funds." }),
-          { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
+        return new Response(JSON.stringify({ error: "AI credits exhausted. Please add funds." }),
+          { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } });
       }
       const t = await response.text();
       console.error("AI gateway error:", response.status, t);
-      return new Response(
-        JSON.stringify({ error: "AI service error" }),
-        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
+      return new Response(JSON.stringify({ error: "AI service error" }),
+        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
     return new Response(response.body, {
