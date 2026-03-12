@@ -1,1 +1,4 @@
 project_id = "gqgdlhhsyfyzhuoekdgs"
+
+[functions.wiki-chat]
+verify_jwt = false
