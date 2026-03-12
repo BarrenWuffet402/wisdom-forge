@@ -132,7 +132,7 @@ export default function CommunityForumPage() {
           <div>
             <p className="text-sm font-medium">Looking for quick answers?</p>
             <p className="text-sm text-muted-foreground">
-              Browse our <Link to="/" className="text-primary underline">Knowledge Base</Link> for guides on subscriptions, billing, and troubleshooting.
+              Browse our <Link to="/help" className="text-primary underline">Help Center</Link> for guides on subscriptions, billing, and troubleshooting.
             </p>
           </div>
         </CardContent>

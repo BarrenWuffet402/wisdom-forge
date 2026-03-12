@@ -35,6 +35,7 @@ const App = () => (
               <Route path="/articles/:slug/edit" element={<ArticleEdit />} />
               <Route path="/forum" element={<ForumPage />} />
               <Route path="/forum/:id" element={<ForumThreadView />} />
+              <Route path="/help" element={<PublicKnowledgeBase />} />
               <Route path="/community" element={<CommunityForumPage />} />
               <Route path="/community/:id" element={<CommunityThreadView />} />
             </Route>
