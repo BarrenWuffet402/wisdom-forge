@@ -32,10 +32,10 @@ export default function ArticleView() {
 
   if (isLoading) {
     return (
-      <div className="container max-w-3xl py-8">
-        <Skeleton className="h-8 w-48 mb-4" />
-        <Skeleton className="h-12 w-full mb-4" />
-        <Skeleton className="h-96 w-full" />
+      <div className="container max-w-7xl py-8 flex gap-6">
+        <Skeleton className="h-96 w-56 shrink-0" />
+        <Skeleton className="h-96 flex-1" />
+        <Skeleton className="h-64 w-56 shrink-0" />
       </div>
     );
   }
@@ -50,64 +50,81 @@ export default function ArticleView() {
   }
 
   return (
-    <div className="container max-w-3xl py-8 animate-fade-in">
+    <div className="container max-w-7xl py-8 animate-fade-in">
       <Button variant="ghost" className="mb-4 gap-2" onClick={() => navigate("/")}>
         <ArrowLeft className="h-4 w-4" /> Back
       </Button>
 
-      <article>
-        <div className="flex items-center gap-2 mb-3">
-          {article.categories && (
-            <Badge variant="secondary">{article.categories.name}</Badge>
-          )}
-          <Badge variant="outline">{article.status}</Badge>
+      <div className="flex gap-6 items-start">
+        {/* Left sidebar - Categories & Articles */}
+        <div className="hidden lg:block sticky top-20">
+          <ArticleSidebar
+            currentSlug={slug ?? ""}
+            currentCategoryId={article.category_id}
+          />
         </div>
 
-        <h1 className="font-heading text-3xl md:text-4xl mb-4">{article.title}</h1>
+        {/* Main content */}
+        <article className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 mb-3">
+            {article.categories && (
+              <Badge variant="secondary">{article.categories.name}</Badge>
+            )}
+            <Badge variant="outline">{article.status}</Badge>
+          </div>
 
-        <div className="flex items-center gap-4 text-sm text-muted-foreground mb-8 pb-6 border-b">
-          <span className="flex items-center gap-1">
-            <Clock className="h-3.5 w-3.5" />
-            {formatDistanceToNow(new Date(article.created_at), { addSuffix: true })}
-          </span>
-          <span className="flex items-center gap-1">
-            <Eye className="h-3.5 w-3.5" />
-            {article.view_count ?? 0} views
-          </span>
-          {article.author_profile?.display_name && (
-            <span>by {article.author_profile.display_name}</span>
-          )}
-          {canEdit && (
-            <div className="ml-auto flex gap-2">
-              <Link to={`/articles/${article.slug}/edit`}>
-                <Button variant="outline" size="sm" className="gap-1">
-                  <Edit className="h-3.5 w-3.5" /> Edit
+          <h1 className="font-heading text-3xl md:text-4xl mb-4">{article.title}</h1>
+
+          <div className="flex items-center gap-4 text-sm text-muted-foreground mb-8 pb-6 border-b">
+            <span className="flex items-center gap-1">
+              <Clock className="h-3.5 w-3.5" />
+              {formatDistanceToNow(new Date(article.created_at), { addSuffix: true })}
+            </span>
+            <span className="flex items-center gap-1">
+              <Eye className="h-3.5 w-3.5" />
+              {article.view_count ?? 0} views
+            </span>
+            {article.author_profile?.display_name && (
+              <span>by {article.author_profile.display_name}</span>
+            )}
+            {canEdit && (
+              <div className="ml-auto flex gap-2">
+                <Link to={`/articles/${article.slug}/edit`}>
+                  <Button variant="outline" size="sm" className="gap-1">
+                    <Edit className="h-3.5 w-3.5" /> Edit
+                  </Button>
+                </Link>
+                <Button variant="outline" size="sm" className="gap-1 text-destructive hover:bg-destructive hover:text-destructive-foreground" onClick={handleDelete}>
+                  <Trash2 className="h-3.5 w-3.5" /> Delete
                 </Button>
-              </Link>
-              <Button variant="outline" size="sm" className="gap-1 text-destructive hover:bg-destructive hover:text-destructive-foreground" onClick={handleDelete}>
-                <Trash2 className="h-3.5 w-3.5" /> Delete
-              </Button>
-            </div>
-          )}
-        </div>
+              </div>
+            )}
+          </div>
 
-        <div
-          className="prose prose-slate dark:prose-invert max-w-none leading-relaxed
-            prose-headings:font-heading prose-headings:text-foreground
-            prose-h1:text-2xl prose-h1:mt-8 prose-h1:mb-4
-            prose-h2:text-xl prose-h2:mt-6 prose-h2:mb-3
-            prose-h3:text-lg prose-h3:mt-5 prose-h3:mb-2
-            prose-p:text-foreground/90 prose-p:my-3
-            prose-a:text-primary prose-a:underline prose-a:decoration-primary/40 hover:prose-a:decoration-primary
-            prose-strong:text-foreground prose-strong:font-semibold
-            prose-ul:my-3 prose-ol:my-3 prose-li:my-1
-            prose-blockquote:border-l-primary/50 prose-blockquote:text-muted-foreground prose-blockquote:not-italic
-            prose-code:text-primary prose-code:bg-accent prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:text-sm prose-code:before:content-none prose-code:after:content-none
-            prose-pre:bg-muted prose-pre:border prose-pre:border-border
-            prose-hr:border-border"
-          dangerouslySetInnerHTML={{ __html: article.content }}
-        />
-      </article>
+          <div
+            data-article-content
+            className="prose prose-slate dark:prose-invert max-w-none leading-relaxed
+              prose-headings:font-heading prose-headings:text-foreground
+              prose-h1:text-2xl prose-h1:mt-8 prose-h1:mb-4
+              prose-h2:text-xl prose-h2:mt-6 prose-h2:mb-3
+              prose-h3:text-lg prose-h3:mt-5 prose-h3:mb-2
+              prose-p:text-foreground/90 prose-p:my-3
+              prose-a:text-primary prose-a:underline prose-a:decoration-primary/40 hover:prose-a:decoration-primary
+              prose-strong:text-foreground prose-strong:font-semibold
+              prose-ul:my-3 prose-ol:my-3 prose-li:my-1
+              prose-blockquote:border-l-primary/50 prose-blockquote:text-muted-foreground prose-blockquote:not-italic
+              prose-code:text-primary prose-code:bg-accent prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:text-sm prose-code:before:content-none prose-code:after:content-none
+              prose-pre:bg-muted prose-pre:border prose-pre:border-border
+              prose-hr:border-border"
+            dangerouslySetInnerHTML={{ __html: article.content }}
+          />
+        </article>
+
+        {/* Right sidebar - Table of Contents */}
+        <div className="hidden lg:block sticky top-20">
+          <TableOfContents content={article.content} />
+        </div>
+      </div>
     </div>
   );
 }
