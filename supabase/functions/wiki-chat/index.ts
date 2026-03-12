@@ -44,11 +44,14 @@ serve(async (req) => {
       throw new Error("Failed to fetch forum threads");
     }
 
+    // Strip HTML tags for context
+    const stripHtml = (html: string) => html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+
     // Build article context
     const articleContext = (articlesRes.data ?? [])
       .map(
         (a: any) =>
-          `[SOURCE: Article — "${a.title}" | slug: /articles/${a.slug}]\nCategory: ${a.categories?.name ?? "Uncategorized"}\n${a.excerpt ? `Summary: ${a.excerpt}\n` : ""}${a.content}`
+          `[SOURCE: Article — "${a.title}" | slug: /articles/${a.slug}]\nCategory: ${a.categories?.name ?? "Uncategorized"}\n${a.excerpt ? `Summary: ${a.excerpt}\n` : ""}${stripHtml(a.content)}`
       )
       .join("\n\n---\n\n");
 

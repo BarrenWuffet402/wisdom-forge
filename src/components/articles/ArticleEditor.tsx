@@ -202,14 +202,11 @@ export function ArticleEditor({ article }: ArticleEditorProps) {
           </div>
         )}
 
-        {/* Content — full-width textarea styled like prose */}
-        <Textarea
-          value={content}
-          onChange={(e) => setContent(e.target.value)}
+        {/* Content — rich text editor */}
+        <RichTextEditor
+          content={content}
+          onChange={setContent}
           placeholder="Write your article content here..."
-          maxLength={50000}
-          required
-          className="border-none shadow-none p-0 min-h-[400px] resize-none focus-visible:ring-0 placeholder:text-muted-foreground/30 bg-transparent leading-relaxed text-base"
         />
       </form>
     </div>
