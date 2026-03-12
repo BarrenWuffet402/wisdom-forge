@@ -90,7 +90,19 @@ export default function ArticleView() {
         </div>
 
         <div
-          className="prose prose-slate max-w-none leading-relaxed [&_a]:text-primary [&_a]:underline"
+          className="prose prose-slate dark:prose-invert max-w-none leading-relaxed
+            prose-headings:font-heading prose-headings:text-foreground
+            prose-h1:text-2xl prose-h1:mt-8 prose-h1:mb-4
+            prose-h2:text-xl prose-h2:mt-6 prose-h2:mb-3
+            prose-h3:text-lg prose-h3:mt-5 prose-h3:mb-2
+            prose-p:text-foreground/90 prose-p:my-3
+            prose-a:text-primary prose-a:underline prose-a:decoration-primary/40 hover:prose-a:decoration-primary
+            prose-strong:text-foreground prose-strong:font-semibold
+            prose-ul:my-3 prose-ol:my-3 prose-li:my-1
+            prose-blockquote:border-l-primary/50 prose-blockquote:text-muted-foreground prose-blockquote:not-italic
+            prose-code:text-primary prose-code:bg-accent prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:text-sm prose-code:before:content-none prose-code:after:content-none
+            prose-pre:bg-muted prose-pre:border prose-pre:border-border
+            prose-hr:border-border"
           dangerouslySetInnerHTML={{ __html: article.content }}
         />
       </article>
