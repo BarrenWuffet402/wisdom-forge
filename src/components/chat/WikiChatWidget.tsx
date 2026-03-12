@@ -2,20 +2,39 @@ import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { MessageCircle, X, Send, Loader2, Bot, User } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { MessageCircle, X, Send, Loader2, Bot, User, ChevronDown, ChevronUp } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { toast } from "sonner";
+import { useAuth } from "@/hooks/useAuth";
 
 type Msg = { role: "user" | "assistant"; content: string };
+
+export type SourceKey = "articles" | "forum" | "community" | "web";
+
+interface SourceOption {
+  key: SourceKey;
+  label: string;
+  internal: boolean;
+}
+
+const ALL_SOURCES: SourceOption[] = [
+  { key: "articles", label: "Knowledge Base", internal: true },
+  { key: "forum", label: "Team Forum", internal: true },
+  { key: "community", label: "Community", internal: false },
+  { key: "web", label: "Web Search", internal: false },
+];
 
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/wiki-chat`;
 
 async function streamChat({
   messages,
+  sources,
   onDelta,
   onDone,
 }: {
   messages: Msg[];
+  sources: SourceKey[];
   onDelta: (text: string) => void;
   onDone: () => void;
 }) {
@@ -25,7 +44,7 @@ async function streamChat({
       "Content-Type": "application/json",
       Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
     },
-    body: JSON.stringify({ messages }),
+    body: JSON.stringify({ messages, sources }),
   });
 
   if (!resp.ok) {
@@ -65,7 +84,6 @@ async function streamChat({
     }
   }
 
-  // Flush remaining
   if (buffer.trim()) {
     for (let raw of buffer.split("\n")) {
       if (!raw) continue;
@@ -88,18 +106,52 @@ async function streamChat({
 export function WikiChatWidget() {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [showSources, setShowSources] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  const availableSources = ALL_SOURCES.filter((s) => !s.internal || !!user);
+
+  const [selectedSources, setSelectedSources] = useState<Set<SourceKey>>(() => {
+    const defaults = new Set<SourceKey>();
+    availableSources.forEach((s) => {
+      if (!s.internal) defaults.add(s.key);
+    });
+    return defaults;
+  });
+
+  // Reset defaults when auth state changes
+  useEffect(() => {
+    const defaults = new Set<SourceKey>();
+    ALL_SOURCES.filter((s) => !s.internal || !!user).forEach((s) => {
+      if (!s.internal) defaults.add(s.key);
+    });
+    setSelectedSources(defaults);
+  }, [user]);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
   }, [messages]);
 
+  const toggleSource = (key: SourceKey) => {
+    setSelectedSources((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  };
+
   const send = async () => {
     const text = input.trim();
     if (!text || isLoading) return;
+    if (selectedSources.size === 0) {
+      toast.error("Please select at least one source.");
+      return;
+    }
     setInput("");
 
     const userMsg: Msg = { role: "user", content: text };
@@ -121,6 +173,7 @@ export function WikiChatWidget() {
     try {
       await streamChat({
         messages: [...messages, userMsg],
+        sources: [...selectedSources],
         onDelta: upsertAssistant,
         onDone: () => setIsLoading(false),
       });
@@ -143,9 +196,9 @@ export function WikiChatWidget() {
         </button>
       )}
 
-      {/* Chat panel */}
+      {/* Chat panel — larger */}
       {open && (
-        <div className="fixed bottom-6 right-6 z-50 w-[380px] max-w-[calc(100vw-2rem)] h-[520px] max-h-[calc(100vh-4rem)] rounded-2xl border bg-background shadow-2xl flex flex-col overflow-hidden animate-fade-in">
+        <div className="fixed bottom-6 right-6 z-50 w-[440px] max-w-[calc(100vw-2rem)] h-[620px] max-h-[calc(100vh-4rem)] rounded-2xl border bg-background shadow-2xl flex flex-col overflow-hidden animate-fade-in">
           {/* Header */}
           <div className="flex items-center justify-between px-4 py-3 border-b bg-primary/5">
             <div className="flex items-center gap-2">
@@ -157,13 +210,48 @@ export function WikiChatWidget() {
             </Button>
           </div>
 
+          {/* Source selector */}
+          <div className="border-b px-4">
+            <button
+              onClick={() => setShowSources(!showSources)}
+              className="flex items-center justify-between w-full py-2 text-xs text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <span className="font-medium">
+                Sources ({selectedSources.size}/{availableSources.length})
+              </span>
+              {showSources ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+            </button>
+            {showSources && (
+              <div className="pb-3 grid grid-cols-2 gap-2">
+                {availableSources.map((src) => (
+                  <label
+                    key={src.key}
+                    className="flex items-center gap-2 text-xs cursor-pointer hover:text-foreground transition-colors"
+                  >
+                    <Checkbox
+                      checked={selectedSources.has(src.key)}
+                      onCheckedChange={() => toggleSource(src.key)}
+                      className="h-3.5 w-3.5"
+                    />
+                    <span className={selectedSources.has(src.key) ? "text-foreground" : "text-muted-foreground"}>
+                      {src.label}
+                      {src.internal && (
+                        <span className="ml-1 text-[10px] text-muted-foreground/60">(internal)</span>
+                      )}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            )}
+          </div>
+
           {/* Messages */}
           <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-4">
             {messages.length === 0 && (
               <div className="text-center text-muted-foreground text-sm py-8 space-y-2">
                 <Bot className="h-10 w-10 mx-auto text-primary/40" />
-                <p className="font-medium">Hi! I'm the ice CS Assistant.</p>
-                <p className="text-xs">Ask me anything about ice products, procedures, or troubleshooting.</p>
+                <p className="font-medium">Hi! I'm the ice Assistant.</p>
+                <p className="text-xs">Ask me anything — I'll search the sources you've selected.</p>
               </div>
             )}
             {messages.map((msg, i) => (
