@@ -89,9 +89,10 @@ export default function ArticleView() {
           )}
         </div>
 
-        <div className="prose prose-slate max-w-none whitespace-pre-wrap leading-relaxed">
-          {article.content}
-        </div>
+        <div
+          className="prose prose-slate max-w-none leading-relaxed [&_a]:text-primary [&_a]:underline"
+          dangerouslySetInnerHTML={{ __html: article.content }}
+        />
       </article>
     </div>
   );

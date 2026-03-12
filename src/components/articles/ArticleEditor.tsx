@@ -12,6 +12,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import { z } from "zod";
 import { Save, ArrowLeft, Eye } from "lucide-react";
+import { RichTextEditor } from "./RichTextEditor";
 
 const articleSchema = z.object({
   title: z.string().trim().min(1, "Title is required").max(200),
@@ -201,14 +202,11 @@ export function ArticleEditor({ article }: ArticleEditorProps) {
           </div>
         )}
 
-        {/* Content — full-width textarea styled like prose */}
-        <Textarea
-          value={content}
-          onChange={(e) => setContent(e.target.value)}
+        {/* Content — rich text editor */}
+        <RichTextEditor
+          content={content}
+          onChange={setContent}
           placeholder="Write your article content here..."
-          maxLength={50000}
-          required
-          className="border-none shadow-none p-0 min-h-[400px] resize-none focus-visible:ring-0 placeholder:text-muted-foreground/30 bg-transparent leading-relaxed text-base"
         />
       </form>
     </div>
