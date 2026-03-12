@@ -150,7 +150,7 @@ export function WikiChatWidget() {
           <div className="flex items-center justify-between px-4 py-3 border-b bg-primary/5">
             <div className="flex items-center gap-2">
               <Bot className="h-5 w-5 text-primary" />
-              <span className="font-heading font-semibold text-sm">Knowledge Assistant</span>
+              <span className="font-heading font-semibold text-sm">ice Support Assistant</span>
             </div>
             <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setOpen(false)}>
               <X className="h-4 w-4" />
@@ -162,8 +162,8 @@ export function WikiChatWidget() {
             {messages.length === 0 && (
               <div className="text-center text-muted-foreground text-sm py-8 space-y-2">
                 <Bot className="h-10 w-10 mx-auto text-primary/40" />
-                <p className="font-medium">Hi! I'm your Knowledge Assistant.</p>
-                <p className="text-xs">Ask me anything about our knowledge base articles.</p>
+                <p className="font-medium">Hi! I'm the ice CS Assistant.</p>
+                <p className="text-xs">Ask me anything about ice products, procedures, or troubleshooting.</p>
               </div>
             )}
             {messages.map((msg, i) => (
@@ -235,7 +235,7 @@ export function WikiChatWidget() {
               <Input
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask about our knowledge base..."
+                placeholder="Ask about ice products & support..."
                 className="text-sm h-9"
                 disabled={isLoading}
               />

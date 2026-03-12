@@ -5,7 +5,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
@@ -54,8 +54,8 @@ export default function ForumPage() {
     <div className="container py-8">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="font-heading text-3xl mb-1">Forum</h1>
-          <p className="text-muted-foreground">Ask questions and share knowledge with the team</p>
+          <h1 className="font-heading text-3xl mb-1">ice Team Forum</h1>
+          <p className="text-muted-foreground">Share knowledge, ask questions, and help each other deliver great customer service</p>
         </div>
         {user && (
           <Dialog open={open} onOpenChange={setOpen}>

@@ -6,7 +6,7 @@ import { ArticleCard } from "@/components/articles/ArticleCard";
 import { CategoryFilter } from "@/components/articles/CategoryFilter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Plus, Search, BookOpen, MessageSquare, Users } from "lucide-react";
+import { Plus, Search, BookOpen, MessageSquare, Users, Sparkles } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -31,11 +31,15 @@ const Index = () => {
       <section className="border-b bg-gradient-to-br from-accent/50 via-background to-background">
         <div className="container py-12 md:py-16">
           <div className="max-w-2xl animate-fade-in">
+            <div className="flex items-center gap-2 mb-4">
+              <Sparkles className="h-5 w-5 text-primary" />
+              <span className="text-sm font-medium text-primary">ice Customer Service</span>
+            </div>
             <h1 className="font-heading text-3xl md:text-4xl lg:text-5xl mb-3">
-              Customer Service<br />Knowledge Base
+              Knowledge Base &<br />Support Hub
             </h1>
             <p className="text-muted-foreground text-lg mb-6">
-              Find answers, guides, and best practices to deliver exceptional support.
+              Everything you need to help ice customers — subscriptions, broadband, troubleshooting, and more.
             </p>
             <div className="relative max-w-md">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
