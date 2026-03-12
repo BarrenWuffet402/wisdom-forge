@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { useForumThread, useForumReplies, useCreateReply } from "@/hooks/useForumThreads";
+import { useForumThread, useForumReplies, useCreateReply, type ForumReply } from "@/hooks/useForumThreads";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
