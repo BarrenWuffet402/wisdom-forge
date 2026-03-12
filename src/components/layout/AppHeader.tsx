@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { BookOpen, MessageSquare, Search, LogIn, LogOut, User, Sparkles } from "lucide-react";
+import { BookOpen, MessageSquare, Search, LogIn, LogOut, User, Sparkles, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/hooks/useAuth";
@@ -12,7 +12,8 @@ export function AppHeader() {
 
   const navItems = [
     { label: "Knowledge Base", href: "/", icon: BookOpen },
-    { label: "Internal Forum", href: "/forum", icon: MessageSquare },
+    { label: "Team Forum", href: "/forum", icon: MessageSquare },
+    { label: "Community", href: "/community", icon: Users },
   ];
 
   return (
